@@ -200,23 +200,151 @@ function dailyReward(){
 function inviteFriends(){
  const message="Come play CHILI TAP! 🌶️";
  const url=location.href;
- if(navigator.share){
-  navigator.share({title:"CHILI TAP",text:message,url:url});
- }else{
-  window.open("https://t.me/share/url?url="+
-  encodeURIComponent(url)+"&text="+
-  encodeURIComponent(message),"_blank");
- }
+ if(navigator.sha<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#160907">
+<title>CHILI TAP | Premium</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+:root{--bg:#100706;--panel:#25120e;--panel2:#35190f;--gold:#ffd36a;--orange:#ff7628;--muted:#c99b82;--line:#854326}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -10%,#79300e 0,#2a1009 34%,var(--bg) 72%);color:#fff;font-family:system-ui,Arial,sans-serif;min-height:100vh;padding-bottom:88px}
+button{font:inherit;cursor:pointer;border:0;color:#fff;font-weight:800}
+header{padding:17px 16px 8px;text-align:center}.brand{font-size:31px;letter-spacing:2px;font-weight:1000;color:var(--gold);text-shadow:0 0 18px #ff6500}.tag{font-size:10px;letter-spacing:3px;color:#e5ad83}
+.top{display:flex;justify-content:space-between;align-items:center;padding:10px 15px}.pill{background:#2b1711;border:1px solid var(--line);border-radius:20px;padding:8px 12px;font-size:12px;color:#ffe2b5}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:6px 14px}.stat{background:linear-gradient(145deg,#3c1d12,#1d0e0b);border:1px solid #92502b;border-radius:15px;padding:12px;text-align:center;box-shadow:0 8px 22px #0005}.stat small{color:var(--muted);font-size:10px;letter-spacing:1px}.stat strong{display:block;color:var(--gold);font-size:23px;margin-top:3px}
+.levelwrap{margin:12px 18px 0}.levelhead{display:flex;justify-content:space-between;font-size:11px;color:#f4c59b}.bar{height:9px;background:#49271b;border-radius:20px;overflow:hidden;margin-top:7px}.fill{height:100%;width:0;background:linear-gradient(90deg,#ff5a16,#ffe17b);transition:width .25s}
+.coinstage{height:270px;display:grid;place-items:center;position:relative;margin:8px auto 0;max-width:360px}.coinring{width:244px;height:244px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle,#ffdf75 0,#a94b10 68%,#431607 72%);box-shadow:0 0 20px #ff7900,0 0 55px #b52b08;animation:glow 2s infinite alternate}.coin{width:226px;height:226px;object-fit:cover;border-radius:50%;border:4px solid #ffd46b;user-select:none;-webkit-user-drag:none;touch-action:manipulation;transition:transform .07s}.coin:active{transform:scale(.93)}@keyframes glow{to{filter:brightness(1.12);box-shadow:0 0 30px #ffb52c,0 0 75px #ed3e08}}
+.float{position:absolute;left:50%;top:40%;font-weight:1000;color:#ffe17a;text-shadow:0 2px 10px #f50;font-size:24px;pointer-events:none;animation:rise .85s forwards}@keyframes rise{to{transform:translate(-50%,-100px);opacity:0}}
+.taphelp{text-align:center;color:#f4b58b;font-size:12px;margin-top:-5px}.energy{padding:12px 20px}.energyhead{display:flex;justify-content:space-between;color:#edbd99;font-size:11px}.energy .bar{height:12px}.energy .fill{background:linear-gradient(90deg,#ff4b17,#ffd45a)}
+.notice{text-align:center;min-height:22px;color:var(--gold);font-size:12px;padding:3px 12px}
+.section{padding:10px 14px}.sectiontitle{font-size:16px;color:var(--gold);font-weight:900;margin:5px 2px 10px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.card{background:linear-gradient(145deg,#351b12,#1b0e0b);border:1px solid #754025;border-radius:16px;padding:13px 11px;min-height:122px;box-shadow:0 6px 16px #0003}.ico{font-size:25px}.card h3{font-size:13px;margin:5px 0;color:#ffdb91}.card p{font-size:11px;color:#cba18a;min-height:27px;margin:4px 0 9px}
+.btn{background:linear-gradient(135deg,#ff9d32,#e94b13);padding:10px 13px;border-radius:10px;font-size:11px;box-shadow:0 3px 0 #87300d}.btn:active{transform:translateY(1px)}.btn.secondary{background:#422318;border:1px solid #98552e}.btn.full{width:100%}.btn:disabled{opacity:.45;cursor:not-allowed}
+.panel{background:linear-gradient(145deg,#32190f,#1b0e0b);border:1px solid #754025;border-radius:16px;padding:14px;margin:9px 0}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px}.muted{color:var(--muted);font-size:11px}.mission{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px;background:#29150f;border-radius:11px;margin:8px 0;font-size:12px}.mission small{display:block;color:#c99b82;margin-top:3px}
+nav{position:fixed;bottom:0;left:0;right:0;z-index:5;background:#170b08f5;border-top:1px solid #704027;display:grid;grid-template-columns:repeat(4,1fr);padding:8px 5px calc(8px + env(safe-area-inset-bottom));backdrop-filter:blur(12px)}
+nav button{background:transparent;color:#c99b82;font-size:10px;padding:5px 2px}nav button b{display:block;font-size:20px;margin-bottom:2px}nav button.active{color:var(--gold)}
+.page{display:none}.page.active{display:block}
+.modal{display:none;position:fixed;inset:0;background:#000b;z-index:20;align-items:center;justify-content:center;padding:18px}.modal.show{display:flex}.dialog{width:min(100%,390px);max-height:82vh;overflow:auto;background:linear-gradient(145deg,#3a1b10,#190b08);border:1px solid #c07737;border-radius:18px;padding:18px;box-shadow:0 20px 60px #0009}.dialog h2{color:var(--gold);margin:0 0 12px;font-size:19px}.close{float:right;background:#4b2416;border-radius:9px;padding:6px 10px}.dialog p{color:#e4b99a;font-size:13px}.field{width:100%;padding:11px;border-radius:9px;border:1px solid #86502e;background:#180b08;color:#fff;margin:6px 0}
+footer{text-align:center;color:#8f7162;font-size:10px;padding:20px}
+</style>
+</head>
+<body>
+<header><div class="brand">🌶️ CHILI TAP</div><div class="tag">TAP • LEVEL UP • COLLECT</div></header>
+<div class="top"><span class="pill" id="playerTag">👤 PLAYER</span><span class="pill" id="levelTag">LEVEL 1</span></div>
+
+<main id="homePage" class="page active">
+ <div class="stats">
+  <div class="stat"><small>YOUR COINS 🪙</small><strong id="coins">0</strong></div>
+  <div class="stat"><small>ENERGY ⚡</small><strong id="energy">1000</strong></div>
+ </div>
+ <div class="levelwrap"><div class="levelhead"><span id="levelName">BEGINNER</span><span id="levelProgress">0 / 500 XP</span></div><div class="bar"><div class="fill" id="levelFill"></div></div></div>
+ <div class="coinstage" id="coinstage"><div class="coinring"><img class="coin" id="coin" src="IMG-20261230-WA0014.jpg" alt="CHILI golden coin"></div></div>
+ <div class="taphelp">TAP THE GOLDEN CHILI COIN</div>
+ <div class="energy"><div class="energyhead"><span>⚡ ENERGY</span><span id="energyText">1000 / 1000</span></div><div class="bar"><div class="fill" id="energyFill"></div></div></div>
+ <div class="notice" id="notice">Welcome to CHILI TAP! 🔥</div>
+ <div class="section"><div class="grid">
+  <div class="card"><div class="ico">🎁</div><h3>DAILY REWARD</h3><p>Claim your daily coins.</p><button class="btn full" onclick="claimDaily()">CLAIM</button></div>
+  <div class="card"><div class="ico">🎡</div><h3>LUCKY SPIN</h3><p>One free spin every day.</p><button class="btn full" onclick="luckySpin()">SPIN NOW</button></div>
+  <div class="card"><div class="ico">💎</div><h3>TREASURE BOX</h3><p>Unlock a surprise reward.</p><button class="btn full" onclick="openTreasure()">OPEN BOX</button></div>
+  <div class="card"><div class="ico">🚀</div><h3>INVITE FRIENDS</h3><p>Share CHILI TAP with friends.</p><button class="btn full" onclick="inviteFriends()">INVITE</button></div>
+ </div></div>
+</main>
+
+<section id="tasksPage" class="page section">
+ <div class="sectiontitle">🎯 MISSIONS & CHALLENGES</div>
+ <div class="panel"><div class="row"><b>Daily tap missions</b><span class="muted">Complete and claim</span></div>
+  <div class="mission"><span>Tap 100 times<small id="m100">0 / 100</small></span><button class="btn" id="claim100" onclick="claimMission(100,50)">CLAIM 50</button></div>
+  <div class="mission"><span>Tap 500 times<small id="m500">0 / 500</small></span><button class="btn" id="claim500" onclick="claimMission(500,250)">CLAIM 250</button></div>
+  <div class="mission"><span>Tap 1,000 times<small id="m1000">0 / 1000</small></span><button class="btn" id="claim1000" onclick="claimMission(1000,500)">CLAIM 500</button></div>
+ </div>
+ <div class="panel"><b>🔥 Daily streak</b><p class="muted">Claim the daily reward each day to keep your streak alive.</p><div id="streakInfo" class="muted">Your streak: 0 days</div></div>
+</section>
+
+<section id="shopPage" class="page section">
+ <div class="sectiontitle">⚡ UPGRADE SHOP</div>
+ <div class="panel"><div class="row"><b>Tap power</b><b id="powerValue">1 coin / tap</b></div><p class="muted">Increase the coins earned per tap.</p><button class="btn full" onclick="buyPower()">UPGRADE • <span id="powerCost">500</span> COINS</button></div>
+ <div class="panel"><div class="row"><b>Energy refill</b><b id="energyValue">1000 / 1000</b></div><p class="muted">Restore your energy instantly.</p><button class="btn full" onclick="buyEnergy()">REFILL • 100 COINS</button></div>
+ <div class="panel"><b>⚡ Energy recovery</b><p class="muted">Energy automatically recovers over time, even while you are away (when you reopen the game).</p></div>
+</section>
+
+<section id="profilePage" class="page section">
+ <div class="sectiontitle">👤 PLAYER PROFILE</div>
+ <div class="panel">
+  <div class="row"><b>Player name</b><span id="profileName">Player</span></div><hr style="border-color:#56301d">
+  <div class="row"><span class="muted">Total coins</span><b id="profileCoins">0</b></div>
+  <div class="row"><span class="muted">Total taps</span><b id="profileTaps">0</b></div>
+  <div class="row"><span class="muted">Current level</span><b id="profileLevel">1</b></div>
+  <div class="row"><span class="muted">Tap power</span><b id="profilePower">1</b></div>
+ </div>
+ <div class="sectiontitle">🏆 LEADERBOARD</div>
+ <div class="panel"><div id="leaderboard"></div><p class="muted">This is a local demo ranking. A real global leaderboard needs a secure shared server.</p><button class="btn secondary full" onclick="render()">REFRESH</button></div>
+ <div class="panel"><b>🔊 Game sound</b><p class="muted">Turn tap sounds on or off.</p><button class="btn secondary" id="soundButton" onclick="toggleSound()">SOUND: ON</button></div>
+</section>
+<footer>CHILI TAP © 2026 • Virtual game points only. No cash value.</footer>
+<nav>
+ <button class="active" data-page="homePage" onclick="showPage('homePage',this)"><b>🏠</b>HOME</button>
+ <button data-page="tasksPage" onclick="showPage('tasksPage',this)"><b>🎯</b>TASKS</button>
+ <button data-page="shopPage" onclick="showPage('shopPage',this)"><b>⚡</b>SHOP</button>
+ <button data-page="profilePage" onclick="showPage('profilePage',this)"><b>👤</b>PROFILE</button>
+</nav>
+<div class="modal" id="modal"><div class="dialog"><button class="close" onclick="closeModal()">✕</button><h2 id="modalTitle">CHILI TAP</h2><div id="modalBody"></div></div></div>
+
+<script>
+const KEY="chiliTapPremium_v2";
+const base={coins:0,energy:1000,taps:0,power:1,lastEnergy:Date.now(),dailyDate:"",spinDate:"",treasureAt:0,claimed:[],streak:0,lastClaimDate:"",sound:true};
+let s={...base};
+try{s={...base,...JSON.parse(localStorage.getItem(KEY)||"{}")}}catch(e){}
+if(!Array.isArray(s.claimed))s.claimed=[];
+const $=id=>document.getElementById(id);
+const today=()=>new Date().toLocaleDateString("en-CA");
+function save(){localStorage.setItem(KEY,JSON.stringify(s))}
+function say(t){$("notice").textContent=t}
+function lvl(){return Math.floor(s.coins/500)+1}
+function levelName(n){return n<3?"BEGINNER":n<6?"CHILI HUNTER":n<10?"CHILI MASTER":"LEGEND"}
+function render(){
+ $("coins").textContent=s.coins.toLocaleString();$("energy").textContent=s.energy;
+ $("energyText").textContent=s.energy+" / 1000";$("energyFill").style.width=(s.energy/10)+"%";
+ let n=lvl(),xp=s.coins%500;$("levelTag").textContent="LEVEL "+n;
+ $("levelName").textContent=levelName(n);$("levelProgress").textContent=xp+" / 500 XP";$("levelFill").style.width=(xp/5)+"%";
+ $("powerValue").textContent=s.power+" coin(s) / tap";$("powerCost").textContent=powerCost();
+ $("energyValue").textContent=s.energy+" / 1000";
+ $("m100").textContent=Math.min(s.taps,100)+" / 100";$("m500").textContent=Math.min(s.taps,500)+" / 500";$("m1000").textContent=Math.min(s.taps,1000)+" / 1000";
+ $("claim100").disabled=s.taps<100||s.claimed.includes(100);$("claim500").disabled=s.taps<500||s.claimed.includes(500);$("claim1000").disabled=s.taps<1000||s.claimed.includes(1000);
+ $("claim100").textContent=s.claimed.includes(100)?"CLAIMED":"CLAIM 50";$("claim500").textContent=s.claimed.includes(500)?"CLAIMED":"CLAIM 250";$("claim1000").textContent=s.claimed.includes(1000)?"CLAIMED":"CLAIM 500";
+ $("profileCoins").textContent=s.coins.toLocaleString();$("profileTaps").textContent=s.taps.toLocaleString();$("profileLevel").textContent=n;$("profilePower").textContent=s.power;
+ $("streakInfo").textContent="Your streak: "+s.streak+" day(s)";
+ $("soundButton").textContent="SOUND: "+(s.sound?"ON":"OFF");
+ let u=(window.Telegram&&Telegram.WebApp&&Telegram.WebApp.initDataUnsafe&&Telegram.WebApp.initDataUnsafe.user)||{};
+ let name=u.first_name||"Player";$("playerTag").textContent="👤 "+name;$("profileName").textContent=name;
+ $("leaderboard").innerHTML="<div class='row'><b>🥇 "+escapeText(name)+"</b><b>"+s.coins.toLocaleString()+" coins</b></div><p class='muted'>Your score on this device</p>";
+ save();
 }
-
-setInterval(()=>{
- if(energy<1000){
-  energy=Math.min(1000,energy+1);
-  update();
- }
-},3000);
-
-update();
+function escapeText(x){return String(x).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+let ctx;
+function sound(freq=500){if(!s.sound)return;try{ctx=ctx||new(window.AudioContext||window.webkitAudioContext)();let o=ctx.createOscillator(),g=ctx.createGain();o.frequency.value=freq;g.gain.value=.035;o.connect(g);g.connect(ctx.destination);o.start();o.stop(ctx.currentTime+.07)}catch(e){}}
+function floatText(text){let el=document.createElement("div");el.className="float";el.textContent=text;el.style.left=(35+Math.random()*50)+"%";$("coinstage").appendChild(el);setTimeout(()=>el.remove(),900)}
+$("coin").addEventListener("click",()=>{if(s.energy<=0){say("Energy khatam! Shop se refill karein.");return} s.coins+=s.power;s.taps++;s.energy--;sound(650);floatText("+"+s.power+" 🪙");render();if(s.taps%100===0)say("Shabash! "+s.taps+" taps complete 🔥")});
+function claimDaily(){let d=today();if(s.dailyDate===d){say("Aaj ka daily reward pehle claim ho chuka hai.");return}let yesterday=new Date(Date.now()-86400000).toLocaleDateString("en-CA");s.streak=s.lastClaimDate===yesterday?s.streak+1:1;s.lastClaimDate=d;s.dailyDate=d;s.coins+=100;render();sound(850);say("Daily reward: 100 coins! 🎁")}
+function luckySpin(){let d=today();if(s.spinDate===d){say("Aaj ka spin use ho chuka hai.");return}let prizes=[10,20,30,50,75,100,150];let prize=prizes[Math.floor(Math.random()*prizes.length)];s.spinDate=d;s.coins+=prize;render();sound(900);openModal("🎡 YOU WON!","<p style='text-align:center;font-size:28px;color:#ffd36a'>+"+prize+" 🪙</p><p style='text-align:center'>Come back tomorrow for another free spin.</p>")}
+function openTreasure(){let wait=6*60*60*1000;if(Date.now()-s.treasureAt<wait){let left=wait-(Date.now()-s.treasureAt);say("Treasure ready in "+Math.ceil(left/3600000)+" hour(s).");return}let prize=25+Math.floor(Math.random()*76);s.treasureAt=Date.now();s.coins+=prize;render();sound(780);openModal("💎 TREASURE FOUND","<p style='text-align:center;font-size:27px;color:#ffd36a'>+"+prize+" coins</p><p>Next treasure unlocks in 6 hours.</p>")}
+function powerCost(){return s.power*500}
+function buyPower(){let cost=powerCost();if(s.coins<cost){say("Upgrade ke liye "+cost+" coins chahiye.");return}s.coins-=cost;s.power++;render();say("Upgrade successful! Tap power "+s.power+" ho gayi. ⚡")}
+function buyEnergy(){if(s.energy>=1000){say("Energy already full hai.");return}if(s.coins<100){say("Refill ke liye 100 coins chahiye.");return}s.coins-=100;s.energy=1000;render();say("Energy fully recharged!")}
+function claimMission(target,reward){if(s.taps<target||s.claimed.includes(target))return;s.claimed.push(target);s.coins+=reward;render();say("Mission complete! "+reward+" coins mil gaye.")}
+function inviteFriends(){let url=location.href;let share="https://t.me/share/url?url="+encodeURIComponent(url)+"&text="+encodeURIComponent("Join me in CHILI TAP 🌶️");if(window.Telegram&&Telegram.WebApp&&Telegram.WebApp.openTelegramLink)Telegram.WebApp.openTelegramLink(share);else if(navigator.share)navigator.share({title:"CHILI TAP",text:"Play CHILI TAP 🌶️",url}).catch(()=>{});else openModal("INVITE FRIENDS","<p>Copy and share your game link:</p><input class='field' id='shareUrl' value='"+escapeText(url)+"' readonly><button class='btn full' onclick='copyInvite()'>COPY LINK</button>")}
+function copyInvite(){let v=$("shareUrl").value;if(navigator.clipboard)navigator.clipboard.writeText(v).then(()=>say("Link copied!")).catch(()=>openModal("GAME LINK","<p>"+escapeText(v)+"</p>"));else openModal("GAME LINK","<p>"+escapeText(v)+"</p>")}
+function toggleSound(){s.sound=!s.sound;render();say("Sound "+(s.sound?"on":"off"))}
+function showPage(id,btn){document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));$(id).classList.add("active");document.querySelectorAll("nav button").forEach(b=>b.classList.remove("active"));btn.classList.add("active");window.scrollTo(0,0);render()}
+function openModal(title,body){$("modalTitle").textContent=title;$("modalBody").innerHTML=body;$("modal").classList.add("show")}
+function closeModal(){$("modal").classList.remove("show")}
+function recoverEnergy(){let now=Date.now(),elapsed=Math.max(0,now-(Number(s.lastEnergy)||now));let add=Math.floor(elapsed/3000);if(add>0)s.energy=Math.min(1000,s.energy+add);s.lastEnergy=now}
+recoverEnergy();render();
+setInterval(()=>{if(s.energy<1000){s.energy=Math.min(1000,s.energy+1);s.lastEnergy=Date.now();render()}},3000);
+if(window.Telegram&&Telegram.WebApp){Telegram.WebApp.ready();Telegram.WebApp.expand()}
 </script>
 </body>
 </html>
