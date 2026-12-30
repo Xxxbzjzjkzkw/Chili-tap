@@ -1,1 +1,45 @@
 
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CHILI TAP</title>
+<style>
+body {
+  margin:0;
+  background:linear-gradient(135deg,#210707,#740d0d);
+  color:white;
+  font-family:Arial;
+  text-align:center;
+  padding:25px;
+}
+h1 {color:gold;font-size:36px}
+.coins {font-size:28px;margin:25px}
+.chili {
+  font-size:150px;
+  border:0;
+  background:transparent;
+  cursor:pointer;
+  transition:transform .08s;
+}
+.chili:active {transform:scale(.9)}
+p {color:#ffdca0}
+</style>
+</head>
+<body>
+<h1>🌶️ CHILI TAP</h1>
+<p>Tap the chili and collect coins!</p>
+<div class="coins">🪙 <span id="score">0</span></div>
+<button class="chili" onclick="tap()">🌶️</button>
+<h2>Tap to earn!</h2>
+<p>CHILI POWER 🔥</p>
+<script>
+let score=0;
+function tap(){
+ score++;
+ document.getElementById("score").textContent=score;
+}
+</script>
+</body>
+</html>
+
