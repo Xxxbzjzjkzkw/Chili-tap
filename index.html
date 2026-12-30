@@ -1,184 +1,225 @@
 
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<meta name="theme-color" content="#170704">
-<title>CHILI TAP | Premium Game</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CHILI TAP</title>
 <style>
 *{box-sizing:border-box}
 body{
- margin:0;background:
- radial-gradient(ellipse at 50% 15%,#79200e 0%,#310b08 42%,#100504 100%);
- color:#fff;font-family:Arial,sans-serif;
+ margin:0;
+ font-family:Arial,sans-serif;
+ color:white;
+ text-align:center;
  min-height:100vh;
+ background:radial-gradient(circle at top,#57200d,#160b0a 65%,#080707);
 }
-.app{max-width:460px;margin:auto;padding:18px 17px 35px}
-header{display:flex;justify-content:space-between;align-items:center}
-.logo{font-size:25px;font-weight:900;color:#ffd77a;letter-spacing:1px}
-.tag{font-size:10px;color:#d7aa75;letter-spacing:2px;margin-top:5px}
-.status{border:1px solid #a36b32;border-radius:20px;padding:8px 12px;color:#ffdc8a;font-size:11px}
-h2{text-align:center;font-size:15px;color:#e9bd88;margin:25px 0 8px;letter-spacing:2px}
-.balance{text-align:center;font-size:42px;font-weight:900;color:#ffe09a;text-shadow:0 0 18px #ed9a28}
-.balance small{font-size:17px}
-.coin-area{
- width:min(80vw,330px);height:min(80vw,330px);
- margin:22px auto 15px;position:relative;
- display:flex;align-items:center;justify-content:center;
+header{padding:22px 10px 8px}
+h1{
+ color:#ffcf55;
+ font-size:34px;
+ margin:5px;
+ text-shadow:0 0 15px #ff6a00;
+ letter-spacing:3px;
 }
-.coin-area:before{
- content:"";position:absolute;inset:0;border-radius:50%;
- background:radial-gradient(circle,#f4ad3c55,transparent 68%);
- animation:pulse 2s infinite;
+.subtitle{color:#ffc18b;font-size:13px}
+.stats{
+ display:flex;justify-content:center;gap:12px;
+ margin:22px 12px;
 }
+.stat{
+ background:#291713;border:1px solid #a75a27;
+ border-radius:14px;padding:12px 18px;
+ min-width:125px;
+}
+.stat small{color:#e9ae79}
+.stat strong{display:block;font-size:22px;margin-top:5px}
+.coin-area{margin:20px auto}
 .coin{
- position:relative;width:100%;height:100%;
- object-fit:contain;border-radius:25px;
- filter:drop-shadow(0 0 16px #ffad36);
- cursor:pointer;user-select:none;
- -webkit-user-select:none;touch-action:manipulation;
- transition:transform .09s;
+ width:min(76vw,310px);
+ height:min(76vw,310px);
+ object-fit:cover;
+ border-radius:50%;
+ border:5px solid #d99b35;
+ box-shadow:0 0 30px #ff7900,0 0 65px #a9360b;
+ cursor:pointer;
+ transition:transform .08s;
+ user-select:none;
+ -webkit-user-drag:none;
 }
-.coin:active{transform:scale(.94)}
-@keyframes pulse{50%{transform:scale(1.12);opacity:.5}}
-.taptext{text-align:center;color:#ffda9b;font-weight:bold;font-size:13px;letter-spacing:2px}
-.panel{
- margin-top:24px;padding:17px;
- border:1px solid #98612e;border-radius:19px;
- background:linear-gradient(145deg,#45170eeb,#1e0908ed);
- box-shadow:0 10px 30px #0007;
+.coin:active{transform:scale(.93)}
+.hint{color:#ffc18b;font-size:14px;margin:12px}
+.energy{
+ width:80%;max-width:330px;height:13px;
+ margin:12px auto;background:#44231a;
+ border-radius:20px;overflow:hidden;
 }
-.row{display:flex;justify-content:space-between;align-items:center}
-.small{font-size:12px;color:#d6b08a}
-.energy{height:12px;background:#160806;border-radius:20px;margin:12px 0;overflow:hidden}
-#energyBar{height:100%;width:100%;background:linear-gradient(90deg,#e37a21,#ffe28a);transition:width .2s}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:15px}
+#energyBar{
+ height:100%;width:100%;
+ background:linear-gradient(90deg,#ff6a00,#ffd34d);
+}
 button{
- border:1px solid #f8d17a;border-radius:12px;
- padding:14px 8px;background:linear-gradient(135deg,#f8d27c,#bd7628);
- color:#351206;font-weight:900;font-size:13px;
+ border:0;border-radius:12px;padding:13px 20px;
+ background:linear-gradient(135deg,#ff9d22,#e84a08);
+ color:white;font-weight:bold;font-size:15px;
+ margin:7px;cursor:pointer;
 }
-button:active{transform:scale(.97)}
-.section-title{font-weight:900;color:#ffdc94;font-size:15px}
-.mission{padding:12px 0;border-bottom:1px solid #70402b}
-.mission:last-child{border:0}
-.progress{height:6px;background:#190906;border-radius:10px;margin-top:8px}
-.progress span{display:block;height:100%;background:#e8ae49;border-radius:10px;width:0}
-#message{font-size:12px;text-align:center;color:#ffdc8a;min-height:18px;margin-top:12px}
-footer{text-align:center;color:#98745e;font-size:10px;margin-top:24px}
-.float{
- position:fixed;pointer-events:none;color:#ffe08b;
- font-weight:900;font-size:23px;
- animation:rise .7s forwards;z-index:5
+.panel{
+ margin:18px auto;padding:17px;
+ width:90%;max-width:420px;
+ background:#241511;border:1px solid #854522;
+ border-radius:17px;
 }
-@keyframes rise{to{transform:translateY(-90px);opacity:0}}
+.panel h2{color:#ffca62;margin:4px 0 12px}
+.mission{
+ background:#351e17;border-radius:10px;
+ padding:12px;margin:9px 0;
+ display:flex;justify-content:space-between;
+ align-items:center;gap:8px;
+}
+.mission button{margin:0;padding:9px 12px}
+footer{padding:20px;color:#a98b7d;font-size:12px}
 </style>
 </head>
 <body>
-<div class="app">
+
 <header>
- <div>
-  <div class="logo">🌶️ CHILI TAP</div>
-  <div class="tag">TAP • EARN • HAVE FUN</div>
- </div>
- <div class="status">🔥 PLAYER</div>
+<h1>🌶️ CHILI TAP</h1>
+<div class="subtitle">TAP • COLLECT • HAVE FUN</div>
 </header>
 
-<h2>YOUR CHILI BALANCE</h2>
-<div class="balance">🪙 <span id="score">0</span></div>
+<div class="stats">
+ <div class="stat">
+  <small>YOUR COINS 🪙</small>
+  <strong id="score">0</strong>
+ </div>
+ <div class="stat">
+  <small>ENERGY ⚡</small>
+  <strong id="energy">1000</strong>
+ </div>
+</div>
 
 <div class="coin-area">
- <img id="coin" class="coin" src="chili-coin.jpg" alt="Original Chili Coin">
+ <img class="coin"
+ src="IMG-20261230-WA0014.jpg"
+ alt="CHILI GOLD COIN"
+ id="coin"
+ draggable="false">
 </div>
-<div class="taptext">✦ TAP YOUR CHILI COIN ✦</div>
 
-<div class="panel">
- <div class="row">
-  <b>⚡ ENERGY</b>
-  <span class="small"><span id="energy">1000</span> / 1000</span>
- </div>
- <div class="energy"><div id="energyBar"></div></div>
- <div class="grid">
-  <button onclick="daily()">🎁 DAILY REWARD</button>
-  <button onclick="invite()">👥 INVITE FRIENDS</button>
- </div>
- <div id="message">Welcome to the Chili family!</div>
+<div class="hint">👆 TAP THE GOLDEN CHILI COIN</div>
+
+<div class="energy">
+ <div id="energyBar"></div>
 </div>
 
 <div class="panel">
- <div class="section-title">🏆 DAILY MISSIONS</div>
+ <h2>🎁 Daily Reward</h2>
+ <p>Come back every day and collect your bonus!</p>
+ <button onclick="dailyReward()">CLAIM DAILY BONUS</button>
+</div>
+
+<div class="panel">
+ <h2>🚀 Invite Friends</h2>
+ <p>Share CHILI TAP with your friends.</p>
+ <button onclick="inviteFriends()">INVITE FRIENDS</button>
+</div>
+
+<div class="panel">
+ <h2>🏆 Missions</h2>
  <div class="mission">
-  <div class="row"><span>Tap 100 times</span><b id="mission1">0/100</b></div>
-  <div class="progress"><span id="bar1"></span></div>
+  <span>Tap 100 times</span>
+  <strong id="mission1">0/100</strong>
  </div>
  <div class="mission">
-  <div class="row"><span>Tap 500 times</span><b id="mission2">0/500</b></div>
-  <div class="progress"><span id="bar2"></span></div>
+  <span>Tap 500 times</span>
+  <strong id="mission2">0/500</strong>
  </div>
- <div class="small" style="margin-top:10px">Keep tapping and collect your points!</div>
+ <div class="mission">
+  <span>Tap 1000 times</span>
+  <strong id="mission3">0/1000</strong>
+ </div>
 </div>
-<footer>CHILI TAP • COMMUNITY GAME</footer>
-</div>
+
+<footer>
+CHILI TAP © 2026<br>
+Game points are currently virtual and have no cash value.
+</footer>
 
 <script>
-const MAX=1000;
-let score=Number(localStorage.getItem("ct_score")||0);
-let energy=Number(localStorage.getItem("ct_energy")||1000);
-let taps=Number(localStorage.getItem("ct_taps")||0);
-let last=Number(localStorage.getItem("ct_time")||Date.now());
+let score = Number(localStorage.getItem("chili_score") || 0);
+let energy = Number(localStorage.getItem("chili_energy") || 1000);
+let taps = Number(localStorage.getItem("chili_taps") || 0);
 
-function save(){
- localStorage.setItem("ct_score",score);
- localStorage.setItem("ct_energy",energy);
- localStorage.setItem("ct_taps",taps);
- localStorage.setItem("ct_time",Date.now());
-}
-function render(){
- document.getElementById("score").textContent=score.toLocaleString();
- document.getElementById("energy").textContent=energy;
- document.getElementById("energyBar").style.width=energy/MAX*100+"%";
- document.getElementById("mission1").textContent=Math.min(taps,100)+"/100";
- document.getElementById("mission2").textContent=Math.min(taps,500)+"/500";
- document.getElementById("bar1").style.width=Math.min(taps/100*100,100)+"%";
- document.getElementById("bar2").style.width=Math.min(taps/500*100,100)+"%";
- save();
-}
-function say(t){document.getElementById("message").textContent=t}
-function tap(e){
- if(energy<=0){say("Energy finished! Wait for refill ⚡");return}
- score++;taps++;energy--;
- render();
- const f=document.createElement("div");
- f.className="float";f.textContent="+1";
- f.style.left=(e.clientX||innerWidth/2)+"px";
- f.style.top=(e.clientY||innerHeight/2)+"px";
- document.body.appendChild(f);
- setTimeout(()=>f.remove(),700);
-}
-document.getElementById("coin").addEventListener("pointerdown",tap);
+const scoreEl=document.getElementById("score");
+const energyEl=document.getElementById("energy");
+const bar=document.getElementById("energyBar");
 
-function daily(){
- let today=new Date().toDateString();
- if(localStorage.getItem("ct_daily")===today){say("Daily reward already collected!");return}
- score+=100;
- localStorage.setItem("ct_daily",today);
- render();say("🎁 Congratulations! +100 points!");
+function update(){
+ scoreEl.textContent=score.toLocaleString();
+ energyEl.textContent=energy;
+ bar.style.width=(energy/1000*100)+"%";
+ document.getElementById("mission1").textContent=
+ Math.min(taps,100)+"/100";
+ document.getElementById("mission2").textContent=
+ Math.min(taps,500)+"/500";
+ document.getElementById("mission3").textContent=
+ Math.min(taps,1000)+"/1000";
+
+ localStorage.setItem("chili_score",score);
+ localStorage.setItem("chili_energy",energy);
+ localStorage.setItem("chili_taps",taps);
 }
-function invite(){
- let url=location.href;
+
+document.getElementById("coin").addEventListener("click",()=>{
+ if(energy<=0){
+  alert("Energy khatam! Thori dair intezar karein.");
+  return;
+ }
+ score++;
+ taps++;
+ energy--;
+ update();
+});
+
+function dailyReward(){
+ const today=new Date().toDateString();
+ const last=localStorage.getItem("chili_daily");
+ if(last===today){
+  alert("Aaj ka bonus pehle hi mil chuka hai!");
+  return;
+ }
+ score+=500;
+ localStorage.setItem("chili_daily",today);
+ update();
+ alert("Mubarak ho! 500 bonus coins mil gaye!");
+}
+
+function inviteFriends(){
+ const message="Come play CHILI TAP! 🌶️";
+ const url=location.href;
  if(navigator.share){
-  navigator.share({title:"CHILI TAP",text:"Play CHILI TAP with me! 🌶️",url}).catch(()=>{});
- }else if(navigator.clipboard){
-  navigator.clipboard.writeText(url).then(()=>say("Game link copied!"));
- }else{say("Copy and share your game link!")}
+  navigator.share({title:"CHILI TAP",text:message,url:url});
+ }else{
+  window.open("https://t.me/share/url?url="+
+  encodeURIComponent(url)+"&text="+
+  encodeURIComponent(message),"_blank");
+ }
 }
+
 setInterval(()=>{
- if(energy<MAX){energy=Math.min(MAX,energy+1);render()}
+ if(energy<1000){
+  energy=Math.min(1000,energy+1);
+  update();
+ }
 },3000);
-render();
+
+update();
 </script>
 </body>
 </html>
+
 
 
