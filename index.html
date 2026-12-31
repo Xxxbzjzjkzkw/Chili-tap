@@ -6,26 +6,26 @@
   <title>Chili Surfers 3D</title>
   <style>
     * { margin: 0; padding: 0; box-sizing: border-box; user-select: none; }
-    body { overflow: hidden; background: #0a0a14; font-family: 'Segoe UI', Arial, sans-serif; touch-action: none; }
+    body { overflow: hidden; background: #0a0a16; font-family: 'Segoe UI', Arial, sans-serif; touch-action: none; }
     #hud {
-      position: absolute; top: 16px; left: 50%; transform: translateX(-50%);
+      position: absolute; top: 15px; left: 50%; transform: translateX(-50%);
       display: flex; gap: 12px; z-index: 10; width: 92%; max-width: 440px; justify-content: space-between;
     }
     .pill {
-      background: rgba(0, 0, 0, 0.75); border: 2px solid #ffd700; border-radius: 25px;
+      background: rgba(0, 0, 0, 0.78); border: 2px solid #ffd700; border-radius: 25px;
       padding: 8px 16px; color: #ffd700; font-weight: 800; font-size: 16px;
       box-shadow: 0 4px 12px rgba(0,0,0,0.6);
     }
-    #overlay, #gameOver {
-      position: absolute; inset: 0; background: rgba(10, 10, 20, 0.88);
+    #startScreen, #gameOver {
+      position: absolute; inset: 0; background: rgba(10, 10, 22, 0.9);
       display: flex; flex-direction: column; align-items: center; justify-content: center;
       color: #fff; z-index: 20; text-align: center; padding: 20px;
     }
     #gameOver { display: none; }
-    h1 { font-size: 42px; color: #ff3b3b; text-shadow: 0 0 20px rgba(255,59,59,0.8); margin-bottom: 10px; }
+    h1 { font-size: 40px; color: #ff3b3b; text-shadow: 0 0 20px rgba(255,59,59,0.8); margin-bottom: 10px; }
     p { font-size: 18px; color: #ffd700; margin-bottom: 24px; }
     button {
-      padding: 15px 40px; font-size: 20px; font-weight: bold; border: none; border-radius: 30px;
+      padding: 15px 38px; font-size: 20px; font-weight: bold; border: none; border-radius: 30px;
       background: linear-gradient(45deg, #ff3b3b, #ffd700); color: #111; cursor: pointer;
       box-shadow: 0 6px 20px rgba(255, 215, 0, 0.5);
     }
@@ -38,20 +38,20 @@
     <div class="pill">🌶️ COINS: <span id="coins">0</span></div>
   </div>
 
-  <div id="overlay">
+  <div id="startScreen">
     <h1>CHILI SURFERS 3D</h1>
     <p>Swipe Left, Right, Up (Jump) & Down (Slide)!</p>
-    <button onclick="startGame()">PLAY WITH SOUND</button>
+    <button onclick="startGame()">TAP TO RUN</button>
   </div>
 
   <div id="gameOver">
     <h1>BUSTED!</h1>
     <p id="finalStats">Score: 0 | Chili Coins: 0</p>
-    <button onclick="startGame()">RUN AGAIN</button>
+    <button onclick="startGame()">PLAY AGAIN</button>
   </div>
 
   <script>
-    // --- REAL SOUND SYNTHESIZER (WEB AUDIO API) ---
+    // --- SOUND SYNTHESIZER ---
     let audioCtx;
     function initAudio() {
       if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
@@ -66,29 +66,29 @@
 
       if (type === "coin") {
         osc.type = "sine";
-        osc.frequency.setValueAtTime(880, now);
-        osc.frequency.exponentialRampToValueAtTime(1320, now + 0.12);
+        osc.frequency.setValueAtTime(900, now);
+        osc.frequency.exponentialRampToValueAtTime(1400, now + 0.12);
         gain.gain.setValueAtTime(0.25, now);
         gain.gain.exponentialRampToValueAtTime(0.01, now + 0.15);
         osc.start(now); osc.stop(now + 0.15);
       } else if (type === "jump") {
         osc.type = "triangle";
-        osc.frequency.setValueAtTime(220, now);
-        osc.frequency.exponentialRampToValueAtTime(520, now + 0.2);
+        osc.frequency.setValueAtTime(240, now);
+        osc.frequency.exponentialRampToValueAtTime(550, now + 0.2);
         gain.gain.setValueAtTime(0.25, now);
         gain.gain.exponentialRampToValueAtTime(0.01, now + 0.22);
         osc.start(now); osc.stop(now + 0.22);
       } else if (type === "whistle") {
         osc.type = "sine";
-        osc.frequency.setValueAtTime(2600, now);
-        osc.frequency.setValueAtTime(2900, now + 0.1);
-        osc.frequency.setValueAtTime(2600, now + 0.2);
+        osc.frequency.setValueAtTime(2700, now);
+        osc.frequency.setValueAtTime(3000, now + 0.1);
+        osc.frequency.setValueAtTime(2700, now + 0.2);
         gain.gain.setValueAtTime(0.2, now);
         gain.gain.exponentialRampToValueAtTime(0.01, now + 0.45);
         osc.start(now); osc.stop(now + 0.45);
       } else if (type === "crash") {
         osc.type = "sawtooth";
-        osc.frequency.setValueAtTime(140, now);
+        osc.frequency.setValueAtTime(150, now);
         osc.frequency.exponentialRampToValueAtTime(40, now + 0.35);
         gain.gain.setValueAtTime(0.4, now);
         gain.gain.exponentialRampToValueAtTime(0.01, now + 0.38);
@@ -96,30 +96,29 @@
       }
     }
 
-    // --- 3D SCENE SETUP ---
+    // --- 3D SCENE ---
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color(0x121226);
-    scene.fog = new THREE.Fog(0x121226, 25, 95);
+    scene.background = new THREE.Color(0x111124);
+    scene.fog = new THREE.Fog(0x111124, 25, 95);
 
     const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 150);
-    camera.position.set(0, 5.5, 9.5);
-    camera.lookAt(0, 1.5, -10);
+    camera.position.set(0, 5.2, 9.2);
+    camera.lookAt(0, 1.4, -10);
 
     const renderer = new THREE.WebGLRenderer({ antialias: true });
     renderer.setSize(window.innerWidth, window.innerHeight);
     document.body.appendChild(renderer.domElement);
 
-    // Lighting
-    const hemiLight = new THREE.HemisphereLight(0xffffff, 0x222244, 1.1);
-    scene.add(hemiLight);
-    const dirLight = new THREE.DirectionalLight(0xffd700, 0.9);
-    dirLight.position.set(10, 20, 10);
+    // Lights
+    scene.add(new THREE.HemisphereLight(0xffffff, 0x222244, 1.1));
+    const dirLight = new THREE.DirectionalLight(0xffd700, 1.0);
+    dirLight.position.set(8, 20, 12);
     scene.add(dirLight);
 
-    // Ground & 3 Railway Tracks
+    // Ground & Tracks
     const ground = new THREE.Mesh(
       new THREE.PlaneGeometry(24, 200),
-      new THREE.MeshStandardMaterial({ color: 0x1e1e2f })
+      new THREE.MeshStandardMaterial({ color: 0x1b1b2c })
     );
     ground.rotation.x = -Math.PI / 2;
     scene.add(ground);
@@ -127,147 +126,141 @@
     const laneX = [-3.2, 0, 3.2];
     const sleepers = [];
     laneX.forEach((x) => {
-      // Steel Rails
       [-0.8, 0.8].forEach((offset) => {
         const rail = new THREE.Mesh(
           new THREE.BoxGeometry(0.15, 0.15, 200),
-          new THREE.MeshStandardMaterial({ color: 0xaaaaaa, metalness: 0.8 })
+          new THREE.MeshStandardMaterial({ color: 0xbbbbbb, metalness: 0.8 })
         );
         rail.position.set(x + offset, 0.08, -50);
         scene.add(rail);
       });
     });
 
-    // Moving Wooden Sleepers & Side Pillars
     for (let z = 10; z > -110; z -= 4) {
-      const sleeperGroup = new THREE.Group();
+      const grp = new THREE.Group();
       laneX.forEach((x) => {
         const wood = new THREE.Mesh(
           new THREE.BoxGeometry(2.2, 0.1, 0.5),
           new THREE.MeshStandardMaterial({ color: 0x4a3525 })
         );
         wood.position.set(x, 0.03, 0);
-        sleeperGroup.add(wood);
+        grp.add(wood);
       });
-      // Side Subway Pillars
       [-6.5, 6.5].forEach((px) => {
         const pillar = new THREE.Mesh(
           new THREE.BoxGeometry(0.8, 12, 0.8),
           new THREE.MeshStandardMaterial({ color: 0x2d2d44 })
         );
         pillar.position.set(px, 6, 0);
-        sleeperGroup.add(pillar);
+        grp.add(pillar);
       });
-      sleeperGroup.position.z = z;
-      scene.add(sleeperGroup);
-      sleepers.push(sleeperGroup);
+      grp.position.z = z;
+      scene.add(grp);
+      sleepers.push(grp);
     }
 
-    // Load Your Uploaded Character Sprites in 3D Space
-    const loader = new THREE.TextureLoader();
-    function createCharacterPlane(imgPath, w, h) {
-      const tex = loader.load(imgPath);
-      const mat = new THREE.MeshBasicMaterial({ map: tex, transparent: true, side: THREE.DoubleSide });
-      const mesh = new THREE.Mesh(new THREE.PlaneGeometry(w, h), mat);
-      return mesh;
-    }
+    // --- BUILD ARTICULATED 3D CHILI CHARACTERS ---
+    function buildChiliCharacter(isPolice) {
+      const root = new THREE.Group();
 
-    const runner = createCharacterPlane("image_8bfc2eb9.png", 2.4, 3.0);
-    runner.position.set(0, 1.5, 0);
-    scene.add(runner);
+      // Torso (Black Jacket or Navy Police Uniform)
+      const jacketMat = new THREE.MeshStandardMaterial({ color: isPolice ? 0x102542 : 0x141414 });
+      const torso = new THREE.Mesh(new THREE.BoxGeometry(0.95, 1.1, 0.55), jacketMat);
+      torso.position.y = 1.35;
+      root.add(torso);
 
-    const police = createCharacterPlane("image_b785f79d.png", 2.2, 2.8);
-    police.position.set(-0.9, 1.4, 3.2);
-    scene.add(police);
+      // Gold Chili Coin Chain on Chest
+      const medal = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.18, 0.18, 0.06, 16),
+        new THREE.MeshStandardMaterial({ color: 0xffd700, metalness: 0.8 })
+      );
+      medal.rotation.x = Math.PI / 2;
+      medal.position.set(0, 1.5, 0.3);
+      root.add(medal);
 
-    const dog = createCharacterPlane("image_c08baebb.png", 2.1, 2.3);
-    dog.position.set(1.0, 1.15, 3.0);
-    scene.add(dog);
+      // Head Group (Red Chili + Green Stem + Sunglasses + Hat)
+      const headGroup = new THREE.Group();
+      headGroup.position.y = 2.35;
 
-    // Game State
-    let currentLane = 1;
-    let playerY = 1.5;
-    let jumpVel = 0;
-    let isJumping = false;
-    let isSliding = false;
-    let slideTimer = 0;
-    let score = 0;
-    let coins = 0;
-    let speed = 0.55;
-    let active = false;
-    let runCycle = 0;
-    let chaseTime = 240;
+      const head = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.42, 0.36, 0.9, 16),
+        new THREE.MeshStandardMaterial({ color: 0xe61919, roughness: 0.3 })
+      );
+      headGroup.add(head);
 
-    let obstacles = [];
-    let coinList = [];
+      // Green Chili Stem
+      const stem = new THREE.Mesh(
+        new THREE.ConeGeometry(0.18, 0.45, 8),
+        new THREE.MeshStandardMaterial({ color: 0x2e8b57 })
+      );
+      stem.position.set(0.05, 0.62, 0);
+      stem.rotation.z = -0.3;
+      headGroup.add(stem);
 
-    function spawnObjects() {
-      if (!active) return;
-      const lane = Math.floor(Math.random() * 3);
-      const r = Math.random();
+      // Black Sunglasses
+      const glasses = new THREE.Mesh(
+        new THREE.BoxGeometry(0.75, 0.22, 0.15),
+        new THREE.MeshStandardMaterial({ color: 0x050505, metalness: 0.9 })
+      );
+      glasses.position.set(0, 0.1, 0.38);
+      headGroup.add(glasses);
 
-      if (r < 0.4) {
-        // 3D Subway Train
-        const train = new THREE.Group();
-        const body = new THREE.Mesh(
-          new THREE.BoxGeometry(2.4, 2.8, 11),
-          new THREE.MeshStandardMaterial({ color: 0xd90429 })
+      if (isPolice) {
+        const cap = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.46, 0.44, 0.25, 16),
+          new THREE.MeshStandardMaterial({ color: 0x0b192c })
         );
-        body.position.y = 1.4;
-        const stripe = new THREE.Mesh(
-          new THREE.BoxGeometry(2.45, 0.4, 11.05),
-          new THREE.MeshStandardMaterial({ color: 0xffd700 })
-        );
-        stripe.position.y = 1.8;
-        train.add(body, stripe);
-        train.position.set(laneX[lane], 0, -95);
-        scene.add(train);
-        obstacles.push({ mesh: train, lane, type: "train", length: 11 });
-      } else if (r < 0.7) {
-        // Barrier (Jump over or Slide under)
-        const barrier = new THREE.Mesh(
-          new THREE.BoxGeometry(2.3, 1.1, 0.5),
-          new THREE.MeshStandardMaterial({ color: 0xff9f1c })
-        );
-        barrier.position.set(laneX[lane], 1.1, -95);
-        scene.add(barrier);
-        obstacles.push({ mesh: barrier, lane, type: "barrier", length: 1 });
-      } else {
-        // Gold Chili Coins Line
-        for (let i = 0; i < 4; i++) {
-          const coin = new THREE.Mesh(
-            new THREE.CylinderGeometry(0.45, 0.45, 0.15, 20),
-            new THREE.MeshStandardMaterial({ color: 0xffd700, metalness: 0.7, roughness: 0.2 })
-          );
-          coin.rotation.x = Math.PI / 2;
-          coin.position.set(laneX[lane], 1.1, -95 - i * 3.5);
-          scene.add(coin);
-          coinList.push({ mesh: coin, lane });
-        }
+        cap.position.y = 0.42;
+        headGroup.add(cap);
       }
-    }
-    setInterval(spawnObjects, 950);
+      root.add(headGroup);
 
-    // Controls
-    function moveLeft() { if (currentLane > 0) { currentLane--; runner.rotation.z = 0.2; } }
-    function moveRight() { if (currentLane < 2) { currentLane++; runner.rotation.z = -0.2; } }
-    function jump() {
-      if (!isJumping) {
-        isJumping = true; isSliding = false; jumpVel = 0.34;
-        playSound("jump");
+      // Articulated Arms (Left & Right Pivots)
+      const armMat = new THREE.MeshStandardMaterial({ color: isPolice ? 0x102542 : 0x141414 });
+      const handMat = new THREE.MeshStandardMaterial({ color: 0xe61919 });
+
+      function makeArm(xOffset) {
+        const pivot = new THREE.Group();
+        pivot.position.set(xOffset, 1.8, 0);
+        const arm = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.85, 0.26), armMat);
+        arm.position.y = -0.38;
+        const hand = new THREE.Mesh(new THREE.SphereGeometry(0.15, 8, 8), handMat);
+        hand.position.y = -0.82;
+        pivot.add(arm, hand);
+        root.add(pivot);
+        return pivot;
       }
-    }
-    function slide() {
-      if (!isJumping) { isSliding = true; slideTimer = 35; }
+      const leftArm = makeArm(-0.65);
+      const rightArm = makeArm(0.65);
+
+      // Articulated Legs (Left & Right Pivots)
+      const legMat = new THREE.MeshStandardMaterial({ color: isPolice ? 0x102542 : 0x181818 });
+      const shoeMat = new THREE.MeshStandardMaterial({ color: isPolice ? 0x050505 : 0xffd700 });
+
+      function makeLeg(xOffset) {
+        const pivot = new THREE.Group();
+        pivot.position.set(xOffset, 0.8, 0);
+        const leg = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.75, 0.32), legMat);
+        leg.position.y = -0.35;
+        const shoe = new THREE.Mesh(new THREE.BoxGeometry(0.35, 0.2, 0.5), shoeMat);
+        shoe.position.set(0, -0.72, 0.08);
+        pivot.add(leg, shoe);
+        root.add(pivot);
+        return pivot;
+      }
+      const leftLeg = makeLeg(-0.26);
+      const rightLeg = makeLeg(0.26);
+
+      return { root, headGroup, leftArm, rightArm, leftLeg, rightLeg };
     }
 
-    document.addEventListener("keydown", (e) => {
-      if (!active) return;
-      if (e.key === "ArrowLeft") moveLeft();
-      if (e.key === "ArrowRight") moveRight();
-      if (e.key === "ArrowUp" || e.key === " ") jump();
-      if (e.key === "ArrowDown") slide();
-    });
+    // Build 3D Police Dog (4-Legged)
+    function buildPoliceDog() {
+      const root = new THREE.Group();
+      const furMat = new THREE.MeshStandardMaterial({ color: 0xd98a2b });
+      const vestMat = new THREE.MeshStandardMaterial({ color: 0x102542 });
 
-    let sx = 0, sy = 0;
-    document.addEventListener("touchstart", (e) => { sx = e.touches[0].clientX; sy = e.touches[0].clientY; });
+      const body = new THREE.Mesh(new THREE.BoxGeometry(0.65, 0.6, 1.15), vestMat);
+      body.position.y = 0.75;
+      root.add(body);
+
