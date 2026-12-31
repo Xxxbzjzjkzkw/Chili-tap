@@ -3,38 +3,52 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
-  <title>Chili Surfers</title>
+  <title>Chili Surfers 3D</title>
   <style>
-    * { margin: 0; padding: 0; box-sizing: border-box; }
-    body { background: #111; overflow: hidden; font-family: Arial, sans-serif; touch-action: none; }
-    canvas { display: block; margin: 0 auto; background: #1a1a2e; }
-    #ui {
+    * { margin: 0; padding: 0; box-sizing: border-box; user-select: none; }
+    body { background: #0d0d1a; overflow: hidden; font-family: 'Segoe UI', Arial, sans-serif; touch-action: none; }
+    canvas { display: block; margin: 0 auto; }
+    #hud {
       position: absolute; top: 15px; left: 50%; transform: translateX(-50%);
-      color: #ffd700; font-size: 22px; font-weight: bold; text-shadow: 2px 2px 4px #000;
-      display: flex; gap: 25px; z-index: 10; white-space: nowrap;
+      display: flex; gap: 15px; z-index: 10; width: 92%; max-width: 430px; justify-content: space-between;
     }
-    #gameOver {
-      position: absolute; inset: 0; background: rgba(0,0,0,0.85); color: #fff;
-      display: none; flex-direction: column; align-items: center; justify-content: center; z-index: 20;
+    .badge {
+      background: rgba(0, 0, 0, 0.7); border: 2px solid #ffd700; border-radius: 20px;
+      padding: 6px 14px; color: #ffd700; font-weight: bold; font-size: 16px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.5);
     }
-    #gameOver h1 { color: #ff3b3b; font-size: 38px; margin-bottom: 10px; }
-    #gameOver p { font-size: 20px; margin-bottom: 20px; color: #ffd700; }
+    #startScreen, #gameOver {
+      position: absolute; inset: 0; background: rgba(10, 10, 22, 0.9); color: #fff;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      z-index: 20; text-align: center; padding: 20px;
+    }
+    #gameOver { display: none; }
+    h1 { color: #ff3b3b; font-size: 40px; text-shadow: 0 0 15px rgba(255,59,59,0.7); margin-bottom: 8px; }
+    .sub { color: #ffd700; font-size: 18px; margin-bottom: 22px; }
     button {
-      padding: 12px 30px; font-size: 20px; font-weight: bold; background: #ffd700;
+      padding: 14px 36px; font-size: 20px; font-weight: bold;
+      background: linear-gradient(45deg, #ff3b3b, #ffd700);
       color: #111; border: none; border-radius: 30px; cursor: pointer;
+      box-shadow: 0 6px 20px rgba(255, 215, 0, 0.4);
     }
   </style>
 </head>
 <body>
-  <div id="ui">
-    <div>Score: <span id="score">0</span></div>
-    <div>Chili Coins: <span id="coins">0</span></div>
+  <div id="hud">
+    <div class="badge">SCORE: <span id="score">0</span></div>
+    <div class="badge">🌶️ COINS: <span id="coins">0</span></div>
+  </div>
+
+  <div id="startScreen">
+    <h1>CHILI SURFERS</h1>
+    <p class="sub">Swipe Left, Right, Up (Jump) & Down (Slide)!</p>
+    <button onclick="startGame()">TAP TO PLAY</button>
   </div>
 
   <div id="gameOver">
     <h1>BUSTED!</h1>
-    <p id="finalStats">Score: 0 | Coins: 0</p>
-    <button onclick="resetGame()">Play Again</button>
+    <p class="sub" id="finalStats">Score: 0 | Chili Coins: 0</p>
+    <button onclick="startGame()">PLAY AGAIN</button>
   </div>
 
   <canvas id="gameCanvas"></canvas>
@@ -50,185 +64,231 @@
     window.addEventListener("resize", resize);
     resize();
 
-    // Load Your Uploaded Character Images
+    // Your Uploaded Characters
     const runnerImg = new Image(); runnerImg.src = "image_8bfc2eb9.png";
     const policeImg = new Image(); policeImg.src = "image_b785f79d.png";
     const dogImg = new Image(); dogImg.src = "image_c08baebb.png";
 
-    const lanes = [0.22, 0.5, 0.78];
-    let currentLane = 1;
+    let currentLane = 1; // 0 = Left, 1 = Center, 2 = Right
+    let playerX = 0;
     let playerY = 0;
+    let jumpVel = 0;
     let isJumping = false;
-    let jumpVelocity = 0;
+    let isSliding = false;
+    let slideTimer = 0;
+
     let score = 0;
     let coins = 0;
-    let speed = 6;
-    let gameActive = true;
-    let chaseTimer = 180;
+    let baseSpeed = 0.012;
+    let gameActive = false;
+    let chaseTimer = 200;
+    let trackOffset = 0;
 
-    let obstacles = [];
-    let coinItems = [];
+    let entities = []; // Trains, Barriers, Coins
 
-    function spawnObjects() {
+    // 3D Perspective Helper
+    function project(lane, z) {
+      // z goes from 0 (horizon) to 1 (camera/player)
+      const horizonY = canvas.height * 0.28;
+      const groundY = canvas.height * 0.92;
+      const scale = 0.15 + z * 0.85;
+      const y = horizonY + (groundY - horizonY) * (z * z);
+      const centerX = canvas.width / 2;
+      const laneSpacing = canvas.width * 0.29 * scale;
+      const x = centerX + (lane - 1) * laneSpacing;
+      return { x, y, scale };
+    }
+
+    function spawnEntity() {
       if (!gameActive) return;
       const lane = Math.floor(Math.random() * 3);
-      if (Math.random() < 0.65) {
-        obstacles.push({ lane, y: -100, width: 65, height: 65 });
+      const rand = Math.random();
+      if (rand < 0.35) {
+        entities.push({ type: "train", lane, z: 0.02 });
+      } else if (rand < 0.65) {
+        entities.push({ type: "barrier", lane, z: 0.02 });
       } else {
-        coinItems.push({ lane, y: -100, radius: 18 });
+        // Spawn a line of 3 Chili Coins
+        for (let i = 0; i < 3; i++) {
+          entities.push({ type: "coin", lane, z: 0.02 - i * 0.06 });
+        }
       }
     }
-    setInterval(spawnObjects, 950);
+    setInterval(spawnEntity, 950);
 
-    // Keyboard Controls
+    // Controls: Keyboard + Mobile Swipe
+    function moveLeft() { if (currentLane > 0) currentLane--; }
+    function moveRight() { if (currentLane < 2) currentLane++; }
+    function jump() {
+      if (!isJumping) { isJumping = true; isSliding = false; jumpVel = -16; }
+    }
+    function slide() {
+      if (!isJumping) { isSliding = true; slideTimer = 35; }
+    }
+
     document.addEventListener("keydown", (e) => {
-      if (e.key === "ArrowLeft" && currentLane > 0) currentLane--;
-      if (e.key === "ArrowRight" && currentLane < 2) currentLane++;
-      if ((e.key === "ArrowUp" || e.key === " ") && !isJumping) {
-        isJumping = true; jumpVelocity = -15;
-      }
+      if (!gameActive) return;
+      if (e.key === "ArrowLeft") moveLeft();
+      if (e.key === "ArrowRight") moveRight();
+      if (e.key === "ArrowUp" || e.key === " ") jump();
+      if (e.key === "ArrowDown") slide();
     });
 
-    // Mobile Swipe Controls
-    let startX = 0, startY = 0;
+    let sx = 0, sy = 0;
     document.addEventListener("touchstart", (e) => {
-      startX = e.touches[0].clientX;
-      startY = e.touches[0].clientY;
+      sx = e.touches[0].clientX;
+      sy = e.touches[0].clientY;
     });
     document.addEventListener("touchend", (e) => {
-      const dx = e.changedTouches[0].clientX - startX;
-      const dy = e.changedTouches[0].clientY - startY;
+      if (!gameActive) return;
+      const dx = e.changedTouches[0].clientX - sx;
+      const dy = e.changedTouches[0].clientY - sy;
       if (Math.abs(dx) > Math.abs(dy)) {
-        if (dx < -30 && currentLane > 0) currentLane--;
-        if (dx > 30 && currentLane < 2) currentLane++;
-      } else if (dy < -30 && !isJumping) {
-        isJumping = true; jumpVelocity = -15;
+        if (dx < -25) moveLeft();
+        if (dx > 25) moveRight();
+      } else {
+        if (dy < -25) jump();
+        if (dy > 25) slide();
       }
     });
 
-    function update() {
-      if (!gameActive) return;
-
-      score++;
-      speed = 6 + Math.floor(score / 400);
-      if (chaseTimer > 0) chaseTimer--;
-
-      if (isJumping) {
-        playerY += jumpVelocity;
-        jumpVelocity += 0.8;
-        if (playerY >= 0) { playerY = 0; isJumping = false; }
-      }
-
-      const basePlayerY = canvas.height - 170;
-
-      // Update Obstacles
-      for (let i = obstacles.length - 1; i >= 0; i--) {
-        let o = obstacles[i];
-        o.y += speed;
-
-        if (
-          o.lane === currentLane &&
-          !isJumping &&
-          o.y + o.height > basePlayerY + 20 &&
-          o.y < basePlayerY + 85
-        ) {
-          endGame();
-        }
-        if (o.y > canvas.height + 100) obstacles.splice(i, 1);
-      }
-
-      // Update Coins
-      for (let i = coinItems.length - 1; i >= 0; i--) {
-        let c = coinItems[i];
-        c.y += speed;
-        if (
-          c.lane === currentLane &&
-          c.y + c.radius > basePlayerY &&
-          c.y - c.radius < basePlayerY + 90
-        ) {
-          coins++;
-          coinItems.splice(i, 1);
-          continue;
-        }
-        if (c.y > canvas.height + 50) coinItems.splice(i, 1);
-      }
-
-      document.getElementById("score").innerText = Math.floor(score / 5);
-      document.getElementById("coins").innerText = coins;
-    }
-
-    function draw() {
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-
-      // Draw Railway Tracks
-      ctx.strokeStyle = "#444";
-      ctx.lineWidth = 4;
-      lanes.forEach((l) => {
-        const x = canvas.width * l;
-        ctx.beginPath();
-        ctx.moveTo(x - 25, 0); ctx.lineTo(x - 25, canvas.height);
-        ctx.moveTo(x + 25, 0); ctx.lineTo(x + 25, canvas.height);
-        ctx.stroke();
-      });
-
-      // Draw Chili Coins
-      coinItems.forEach((c) => {
-        const x = canvas.width * lanes[c.lane];
-        ctx.fillStyle = "#ffd700";
-        ctx.beginPath();
-        ctx.arc(x, c.y, c.radius, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.strokeStyle = "#ff4500";
-        ctx.lineWidth = 3;
-        ctx.stroke();
-        ctx.fillStyle = "#b30000";
-        ctx.font = "bold 14px Arial";
-        ctx.textAlign = "center";
-        ctx.fillText("🌶️", x, c.y + 5);
-      });
-
-      // Draw Barriers
-      obstacles.forEach((o) => {
-        const x = canvas.width * lanes[o.lane] - o.width / 2;
-        ctx.fillStyle = "#e63946";
-        ctx.fillRect(x, o.y, o.width, o.height);
-        ctx.fillStyle = "#fff";
-        ctx.fillRect(x + 8, o.y + 12, o.width - 16, 12);
-      });
-
-      // Draw Player (Chili Runner)
-      const px = canvas.width * lanes[currentLane] - 45;
-      const py = canvas.height - 180 + playerY;
-      ctx.drawImage(runnerImg, px, py, 90, 110);
-
-      // Draw Police Chili & Police Dog Chasing Behind
-      if (chaseTimer > 0 || !gameActive) {
-        const offset = gameActive ? (180 - chaseTimer) * 0.4 : 0;
-        ctx.drawImage(policeImg, px - 35, py + 75 + offset, 75, 95);
-        ctx.drawImage(dogImg, px + 45, py + 85 + offset, 75, 85);
-      }
+    function startGame() {
+      document.getElementById("startScreen").style.display = "none";
+      document.getElementById("gameOver").style.display = "none";
+      currentLane = 1;
+      playerX = canvas.width / 2;
+      playerY = 0;
+      isJumping = false;
+      isSliding = false;
+      score = 0;
+      coins = 0;
+      entities = [];
+      chaseTimer = 220;
+      gameActive = true;
     }
 
     function endGame() {
       gameActive = false;
-      document.getElementById("finalStats").innerText =
-        `Score: ${Math.floor(score / 5)} | Chili Coins: ${coins}`;
+      document.getElementById("finalStats").innerText = `Score: ${Math.floor(score)} | Chili Coins: ${coins}`;
       document.getElementById("gameOver").style.display = "flex";
     }
 
-    function resetGame() {
-      currentLane = 1; playerY = 0; isJumping = false;
-      score = 0; coins = 0; obstacles = []; coinItems = [];
-      chaseTimer = 180; gameActive = true;
-      document.getElementById("gameOver").style.display = "none";
+    function update() {
+      if (!gameActive) return;
+
+      score += 0.3;
+      const speed = baseSpeed + Math.min(score * 0.000015, 0.015);
+      trackOffset = (trackOffset + speed * 40) % 40;
+      if (chaseTimer > 0) chaseTimer--;
+
+      // Smooth Lane Switching
+      const targetX = canvas.width / 2 + (currentLane - 1) * (canvas.width * 0.28);
+      playerX += (targetX - playerX) * 0.22;
+
+      // Jump Physics
+      if (isJumping) {
+        playerY += jumpVel;
+        jumpVel += 0.9;
+        if (playerY >= 0) { playerY = 0; isJumping = false; }
+      }
+
+      // Slide Timer
+      if (isSliding) {
+        slideTimer--;
+        if (slideTimer <= 0) isSliding = false;
+      }
+
+      // Update Entities
+      for (let i = entities.length - 1; i >= 0; i--) {
+        let ent = entities[i];
+        ent.z += speed * (0.5 + ent.z);
+
+        // Collision Check near Player (z between 0.85 and 0.96)
+        if (ent.z > 0.85 && ent.z < 0.96 && ent.lane === currentLane) {
+          if (ent.type === "coin") {
+            coins++;
+            entities.splice(i, 1);
+            continue;
+          } else if (ent.type === "train" && !isJumping) {
+            endGame();
+          } else if (ent.type === "barrier" && !isJumping && !isSliding) {
+            endGame();
+          }
+        }
+
+        if (ent.z > 1.15) entities.splice(i, 1);
+      }
+
+      document.getElementById("score").innerText = Math.floor(score);
+      document.getElementById("coins").innerText = coins;
     }
 
-    function loop() {
-      update();
-      draw();
-      requestAnimationFrame(loop);
+    function drawEnvironment() {
+      // Sky & Horizon Glow
+      const sky = ctx.createLinearGradient(0, 0, 0, canvas.height * 0.3);
+      sky.addColorStop(0, "#090919");
+      sky.addColorStop(1, "#2a1035");
+      ctx.fillStyle = sky;
+      ctx.fillRect(0, 0, canvas.width, canvas.height * 0.3);
+
+      // Ground
+      ctx.fillStyle = "#1c1c28";
+      ctx.fillRect(0, canvas.height * 0.28, canvas.width, canvas.height * 0.72);
+
+      // 3D Tracks & Sleepers
+      for (let l = 0; l < 3; l++) {
+        const topP = project(l, 0);
+        const botP = project(l, 1);
+
+        // Rails
+        ctx.strokeStyle = "#888";
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(topP.x - 6, topP.y); ctx.lineTo(botP.x - 32, botP.y);
+        ctx.moveTo(topP.x + 6, topP.y); ctx.lineTo(botP.x + 32, botP.y);
+        ctx.stroke();
+      }
     }
-    loop();
-  </script>
-</body>
-</html>
+
+    function draw() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      drawEnvironment();
+
+      // Sort entities back-to-front for real 3D overlap
+      entities.sort((a, b) => a.z - b.z);
+
+      entities.forEach((ent) => {
+        if (ent.z < 0) return;
+        const p = project(ent.lane, ent.z);
+        const w = 85 * p.scale;
+        const h = 95 * p.scale;
+
+        if (ent.type === "train") {
+          // 3D Subway Train Box
+          ctx.fillStyle = "#d90429";
+          ctx.fillRect(p.x - w / 2, p.y - h * 1.2, w, h * 1.2);
+          ctx.fillStyle = "#ffd700";
+          ctx.fillRect(p.x - w / 2, p.y - h * 1.2, w, h * 0.18);
+          ctx.fillStyle = "#111";
+          ctx.fillRect(p.x - w * 0.35, p.y - h * 0.9, w * 0.7, h * 0.35);
+        } else if (ent.type === "barrier") {
+          // High Barrier (Jump Over or Slide Under)
+          ctx.fillStyle = "#ff9f1c";
+          ctx.fillRect(p.x - w * 0.55, p.y - h * 0.75, w * 1.1, h * 0.25);
+          ctx.fillStyle = "#555";
+          ctx.fillRect(p.x - w * 0.45, p.y - h * 0.75, 6 * p.scale, h * 0.75);
+          ctx.fillRect(p.x + w * 0.4, p.y - h * 0.75, 6 * p.scale, h * 0.75);
+        } else if (ent.type === "coin") {
+          // Spinning Gold Chili Coin
+          const r = 20 * p.scale;
+          ctx.fillStyle = "#ffd700";
+          ctx.beginPath();
+          ctx.arc(p.x, p.y - r * 1.5, r, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.strokeStyle = "#ff4500";
+          ctx.lineWidth = 2;
+          ctx.stroke();
+          if (r > 8) {
+            ctx.fillStyle = "#b30000";
+            ctx.font = `bold ${Math.floor(r)}px Arial`;
+            ctx.textAlign = "center";
